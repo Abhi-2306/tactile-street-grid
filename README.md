@@ -52,7 +52,8 @@ that turns speech off and keeps haptics.
 
 ![App in the iOS Simulator, Oak Street and 2nd Avenue highlighted](Media/screenshot.png)
 
-Screenshot: taken automatically by the CI job in the iOS Simulator (SIMULATOR_INFO). The app was
+Screenshot: taken automatically by the CI job in the iOS Simulator (iPhone 16 simulator, Xcode 16.4,
+GitHub Actions `macos-15` runner). The app was
 launched with `-screenshotDemo`, which highlights one intersection without playing feedback, because
 a CI screenshot cannot include a finger.
 
@@ -76,7 +77,7 @@ _To be filled in by the author._
 
 - **Street width: 9 mm.** An adult index fingertip's contact patch is roughly 8 to 10 mm wide,
   so 9 mm can be followed by touch and still leaves wide gaps between streets on the smallest
-  supported phone. 9 mm is 54 to 58 points depending on the device, above Apple's 44-point
+  supported phone. 9 mm is about 54 to 59 points depending on the device, above Apple's 44-point
   minimum touch target.
 - **Same physical size on every iPhone.** iOS points are not a fixed physical size (about 163 pt
   per inch on an iPhone SE, about 153 on most 3x iPhones, about 165 on the minis), and iOS has no
@@ -157,7 +158,7 @@ which matters when participants use their own devices.
   runner's iPhone simulator, and a first draft of this README. I had no Mac, so CI was the only
   place the code was compiled and run.
 - **Prompts I used:** _To be filled in by the author._
-- **When the AI was wrong:** AI_WRONG_CASE
+- **When the AI was wrong:** _To be filled in by the author._
 - **A part I can change without AI:** `AnnouncementPolicy.decide` (Feedback/AnnouncementPolicy.swift).
   It remembers the last hit result. If the new result is the same, nothing happens; that rule is
   what stops repeated speech while staying on one street. If the new result is "no street", it
@@ -171,7 +172,8 @@ which matters when participants use their own devices.
 I did not have a physical iPhone (or a Mac). What was verified:
 
 - The project builds with Xcode on a GitHub Actions macOS runner, and all unit tests pass in the
-  iOS Simulator (SIMULATOR_INFO).
+  iOS Simulator (iPhone 16 simulator, Xcode 16.4, GitHub Actions `macos-15` runner): 19 tests,
+  0 failures.
 - The app launches in the Simulator and renders the map (the screenshot above).
 
 What I could **not** verify:
