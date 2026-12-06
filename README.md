@@ -71,7 +71,13 @@ a CI screenshot cannot include a finger.
 
 ## 3. Time Allocation
 
-_To be filled in by the author._
+About 4 hours in total.
+
+| Activity | Time |
+|---|---|
+| Reading the assignment, working out what to build and how to approach it with Claude, and planning | ~1–1.5 hrs |
+| Claude Code building the project, setting up CI, and fixing until the build was green | ~1.5–2 hrs |
+| Reviewing the code, the CI results, and the README | ~1 hr |
 
 ## 4. Decisions & Trade-offs
 
@@ -153,12 +159,50 @@ which matters when participants use their own devices.
 
 ## 7. Use of AI Tools
 
-- **Tools:** Claude Code (Claude Opus 5.5). I used it to write the Swift code, unit tests, the
-  hand-written Xcode project file, the GitHub Actions workflow that builds and tests on a macOS
-  runner's iPhone simulator, and a first draft of this README. I had no Mac, so CI was the only
-  place the code was compiled and run.
-- **Prompts I used:** _To be filled in by the author._
-- **When the AI was wrong:** _To be filled in by the author._
+- **Tools and what each was used for:**
+  - **Claude (claude.ai):** helped me plan the approach and work out how to build and verify an iOS app without a Mac (using GitHub Actions), and helped me write the prompt for Claude Code.
+  - **Claude Code:** built the Xcode project, Swift source, unit tests and README from the assignment PDF. It also set up the GitHub repo and the GitHub Actions workflow, ran CI until it was green, and captured the simulator screenshot.
+  - My role was planning, directing the tools, and reviewing the code and results.
+
+- **Prompts actually used (copied as written):**
+
+  1. The prompt I gave Claude Code:
+
+     > hi claude, attached a pdf of a take-home technical assessment for an iOS RA role. i'm on windows and dont have a mac so i can't run xcode. follow the instructions in the pdf and complete it, only apple frameworks. push it to a public github repo and set up github actions on a mac runner to build it and run the tests on an iphone simulator, keep fixing till it's green and take a screenshot of the app. in the readme only say what actually got tested (simulator via github actions, not on a real iphone) and leave the hours and my prompts sections for me. give me a zip at the end. deadline is 5pm ET today so stop by 4:15 and give me whatever's done
+
+  2. My Claude Code setup has a prompt-refiner hook, which expanded the prompt above into this structured task spec before work started:
+
+     > Goal: Complete the iOS RA take-home in "R135643 - Technical Round (1).pdf" from scratch, get it building and passing tests in CI, and hand back a zip, all before 4:15 PM ET today.
+     >
+     > Where:
+     > - Working folder: D:\Tact (new; I'll create it)
+     > - Spec: copy c:\Users\P. Abhijith\Downloads\TactileGrid\Tact\R135643 - Technical Round (1).pdf into D:\Tact, outside the repo, so the PDF is not committed
+     > - Env: Windows with no Mac or Xcode, so everything is built and run on GitHub Actions macOS runners.
+     >
+     > Constraints:
+     > - Start from scratch.
+     > - All work happens on D: (repo, build outputs, screenshot, zip).
+     > - Use Apple frameworks only.
+     > - Push to a new public GitHub repo.
+     > - CI must run on a macOS runner: build, then run the tests on an iPhone simulator. Keep fixing until it is green.
+     > - Take a screenshot of the app running in the CI simulator.
+     > - The README states only what was actually verified: iOS Simulator via GitHub Actions, not a real iPhone.
+     > - The README keeps the "Hours" and "My prompts" sections empty for the user to fill in.
+     > - Stop at 4:15 PM ET and hand over whatever is done.
+     >
+     > Done when:
+     > - Every PDF requirement is met.
+     > - The latest CI run is green, with the tests passing on the simulator.
+     > - The screenshot is in the repo.
+     > - The README is accurate.
+     > - A zip of the final repo is on D:.
+     >
+     > Out of scope: real-device testing, filling in hours or prompts, the old TactileGrid project.
+     >
+     > Suggested route: read the PDF, write the Xcode project and tests by hand, add the workflow, then push and iterate on CI.
+
+- **A case where an AI answer was wrong:** I didn't find a confirmed failure. CI went green on the first try, and all unit tests passed on the iOS Simulator. But I haven't used the app myself in Xcode, the Simulator, or on an iPhone, so problems in the parts the tests don't cover could still be there: haptic feel, speech timing on hardware, and VoiceOver drag.
+
 - **A part I can change without AI:** `AnnouncementPolicy.decide` (Feedback/AnnouncementPolicy.swift).
   It remembers the last hit result. If the new result is the same, nothing happens; that rule is
   what stops repeated speech while staying on one street. If the new result is "no street", it
