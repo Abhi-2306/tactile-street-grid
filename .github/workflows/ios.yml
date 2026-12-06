@@ -1,0 +1,63 @@
+name: iOS build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Pick iPhone simulator
+        id: sim
+        run: |
+          LINE=$(python3 scripts/pick_simulator.py)
+          echo "$LINE"
+          echo "udid=$(echo "$LINE" | cut -f1)" >> "$GITHUB_OUTPUT"
+          echo "name=$(echo "$LINE" | cut -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and run unit tests on the simulator
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project TactileGrid.xcodeproj \
+            -scheme TactileGrid \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild-test.log
+
+      - name: Launch app and take screenshot
+        run: |
+          UDID="${{ steps.sim.outputs.udid }}"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products -path "*iphonesimulator*" -name "TactileGrid.app" -maxdepth 3 | head -n 1)
+          echo "App: $APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl launch "$UDID" org.example.TactileGrid -screenshotDemo
+          sleep 6
+          mkdir -p Media
+          xcrun simctl io "$UDID" screenshot Media/screenshot.png
+          echo "Simulator: ${{ steps.sim.outputs.name }}" > Media/screenshot-info.txt
+          xcodebuild -version >> Media/screenshot-info.txt
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-results
+          path: |
+            Media/
+            xcodebuild-test.log
+          if-no-files-found: warn
